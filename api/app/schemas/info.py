@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel
 
 
@@ -11,3 +13,8 @@ class InfoResponse(BaseModel):
     features_count: int
     tree_count: int
     docs_url: str
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok"]
+    tree_count: int

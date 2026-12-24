@@ -1,23 +1,20 @@
 from fastapi import APIRouter
 
-from app.dependencies import PredictionServiceDependency
+from app.dependencies import PredictionServiceDependency, SessionDependency
 from app.schemas.prediction import PredictionRequest, PredictionResponse
-from app.services.preprocessing import build_features
+from app.services.forecast import predict_and_save
 
 router = APIRouter(tags=["prediction"])
 
 
-@router.post("/forward", response_model=PredictionResponse)
+@router.post(
+    "/forward",
+    summary="Рассчитать CraftedPM и сохранить прогноз",
+    responses={503: {"description": "База данных недоступна"}},
+)
 def forward(
     payload: PredictionRequest,
     service: PredictionServiceDependency,
+    session: SessionDependency,
 ) -> PredictionResponse:
-    features = build_features(payload)
-    prediction = service.predict(features)
-    return PredictionResponse(
-        bref_id=payload.bref_id,
-        player=payload.player,
-        season_start=payload.season_start,
-        crafted_pm_prediction=prediction,
-        model_track="B",
-    )
+    return predict_and_save(payload, service, session)

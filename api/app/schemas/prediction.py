@@ -12,7 +12,7 @@ class ApiModel(BaseModel):
 
 
 class SeasonHistory(ApiModel):
-    season_start: int = Field(ge=2000, description="Год начала сезона, например 2025 для 2025-26")
+    season_start: int = Field(ge=2000, le=9999, description="Год начала сезона, например 2025 для 2025-26")
     crafted_pm: float | None = Field(default=None, alias="CraftedPM", allow_inf_nan=False)
     g: float | None = Field(default=None, alias="G", ge=0, allow_inf_nan=False, description="Сыгранные матчи")
     gs: float | None = Field(default=None, alias="GS", ge=0, allow_inf_nan=False, description="Матчи в стартовой пятёрке")
@@ -53,7 +53,7 @@ class SeasonHistory(ApiModel):
 class PredictionRequest(ApiModel):
     bref_id: str = Field(min_length=1, max_length=64, description="Идентификатор игрока на Basketball Reference")
     player: str = Field(alias="Player", min_length=1, max_length=200)
-    season_start: int = Field(ge=2000, description="Год начала прогнозируемого сезона")
+    season_start: int = Field(ge=2000, le=9999, description="Год начала прогнозируемого сезона")
     age: float = Field(alias="Age", gt=0, le=100, allow_inf_nan=False, description="Возраст на 1 февраля сезона")
     history: list[SeasonHistory] = Field(max_length=100, description="Все доступные прошлые сезоны; [] для новичка")
 

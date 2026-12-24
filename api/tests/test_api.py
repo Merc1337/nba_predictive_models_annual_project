@@ -19,7 +19,7 @@ def test_info_returns_service_description(client: TestClient) -> None:
 
 def test_forward_returns_notebook_prediction(
     client: TestClient,
-    forward_request: dict,
+    forward_request: dict[str, object],
     expected_prediction: float,
 ) -> None:
     response = client.post("/forward", json=forward_request)
@@ -37,9 +37,12 @@ def test_forward_returns_notebook_prediction(
 
 def test_forward_rejects_duplicate_seasons(
     client: TestClient,
-    forward_request: dict,
+    forward_request: dict[str, object],
 ) -> None:
     payload = deepcopy(forward_request)
+
+    assert isinstance(payload["history"], list)
+
     payload["history"].append(deepcopy(payload["history"][0]))
 
     response = client.post("/forward", json=payload)
@@ -49,9 +52,12 @@ def test_forward_rejects_duplicate_seasons(
 
 def test_forward_rejects_non_past_history(
     client: TestClient,
-    forward_request: dict,
+    forward_request: dict[str, object],
 ) -> None:
     payload = deepcopy(forward_request)
+
+    assert isinstance(payload["history"], list)
+
     payload["history"][0]["season_start"] = payload["season_start"]
 
     response = client.post("/forward", json=payload)
@@ -61,7 +67,7 @@ def test_forward_rejects_non_past_history(
 
 def test_forward_rejects_unknown_fields(
     client: TestClient,
-    forward_request: dict,
+    forward_request: dict[str, object],
 ) -> None:
     payload = deepcopy(forward_request)
     payload["CraftedPM"] = 10.0
@@ -81,3 +87,9 @@ def test_openapi_contains_pydantic_request_and_response(client: TestClient) -> N
     assert "PredictionRequest" in schema["components"]["schemas"]
     assert "PredictionResponse" in schema["components"]["schemas"]
     assert "SeasonHistory" in schema["components"]["schemas"]
+
+
+def test_health_returns_loaded_model_status(client: TestClient) -> None:
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "tree_count": 645}
