@@ -1,16 +1,19 @@
 import pytest
 
-from app.schemas.prediction import PredictionRequest
+from app.schemas.prediction import PredictionRequest, SeasonHistory
 from app.services.preprocessing import SUPPORTED_FEATURES, build_features
 
 
-def make_request(history: list[dict], season_start: int = 2026) -> PredictionRequest:
+def make_request(
+    history: list[dict[str, float | None]],
+    season_start: int = 2026,
+) -> PredictionRequest:
     return PredictionRequest(
         bref_id="test01",
-        Player="Test Player",
+        player="Test Player",
         season_start=season_start,
-        Age=25,
-        history=history,
+        age=25,
+        history=[SeasonHistory.model_validate(item) for item in history],
     )
 
 

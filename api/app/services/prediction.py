@@ -20,10 +20,7 @@ class PredictionService:
         return int(self._model.tree_count_)
 
     def predict(self, features: dict[str, float | None]) -> float:
-        row = [
-            np.nan if features[name] is None else float(features[name])
-            for name in self.feature_names
-        ]
+        row = [np.nan if (value := features[name]) is None else value for name in self.feature_names]
         values = np.asarray([row], dtype=np.float64)
         prediction = float(self._model.predict(values)[0])
         if not math.isfinite(prediction):

@@ -7,3 +7,10 @@ __pycache__/
 htmlcov/
 *.parquet
 *.csv
+.env.*
+!.env.example
+.ruff_cache/
+.mypy_cache/
+*.sqlite3
+*.sqlite3-*
+*.db
